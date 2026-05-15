@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나지수 | 프론트엔드 개발자</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              950: '#0a0a12',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          animation: {
+            'fade-up': 'fadeUp 0.6s ease forwards',
+            'fade-in': 'fadeIn 0.6s ease forwards',
+            'float': 'float 3s ease-in-out infinite',
+            'float-delay-1': 'float 3s ease-in-out 0.75s infinite',
+            'float-delay-2': 'float 3s ease-in-out 1.5s infinite',
+            'float-delay-3': 'float 3s ease-in-out 2.25s infinite',
+          },
+          keyframes: {
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(24px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+          },
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: #0a0a12;
+      color: #f1f5f9;
+    }
+
+    /* dot grid background */
+    .dot-bg {
+      background-image: radial-gradient(circle, #2a2a3a 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* section reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* nav link underline animation */
+    .nav-link {
+      position: relative;
+      padding-bottom: 2px;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #7c3aed;
+      transition: width 0.25s ease;
+    }
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+    .nav-link.active {
+      color: #a78bfa;
+    }
+
+    /* project card hover */
+    .project-card {
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .project-card:hover {
+      transform: translateY(-6px);
+      border-color: #7c3aed;
+      box-shadow: 0 8px 30px rgba(124, 58, 237, 0.2);
+    }
+
+    /* skill tag */
+    .skill-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: rgba(124, 58, 237, 0.15);
+      color: #a78bfa;
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      cursor: default;
+    }
+    .skill-tag:hover {
+      transform: translateY(-4px);
+      background: rgba(124, 58, 237, 0.28);
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+    }
+
+    /* tech pill inside card */
+    .tech-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      background: rgba(124, 58, 237, 0.12);
+      color: #c4b5fd;
+      border: 1px solid rgba(124, 58, 237, 0.25);
+    }
+
+    /* gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 50%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* mobile menu */
+    #mobile-menu {
+      display: none;
+    }
+    #mobile-menu.open {
+      display: block;
+    }
+
+    /* orbit icon float animations */
+    .animate-float { animation: float 3s ease-in-out infinite; }
+    .animate-float-1 { animation: float 3.2s ease-in-out 0.6s infinite; }
+    .animate-float-2 { animation: float 3.6s ease-in-out 1.2s infinite; }
+    .animate-float-3 { animation: float 3s ease-in-out 1.8s infinite; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* stat card */
+    .stat-card {
+      background: rgba(124, 58, 237, 0.05);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      border-radius: 1rem;
+      padding: 1rem 1.25rem;
+    }
+
+    /* orbit icon box */
+    .orbit-icon {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 0.75rem;
+      background: #13131f;
+      border: 1px solid rgba(124, 58, 237, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.2);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- ===== NAVIGATION ===== -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="#hero" class="flex items-center gap-2 group">
+        <div class="w-9 h-9 rounded-lg bg-violet-600 flex items-center justify-center text-white font-bold text-sm group-hover:bg-violet-500 transition-colors">
+          NJ
+        </div>
+        <span class="hidden sm:block text-slate-300 font-medium text-sm group-hover:text-white transition-colors">나지수</span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-8">
+        <a href="#about" class="nav-link text-slate-300 hover:text-white text-sm font-medium transition-colors">About</a>
+        <a href="#projects" class="nav-link text-slate-300 hover:text-white text-sm font-medium transition-colors">Projects</a>
+        <a href="#contact" class="nav-link text-slate-300 hover:text-white text-sm font-medium transition-colors">Contact</a>
+        <a href="mailto:najisu0122@gmail.com"
+           class="ml-2 px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium rounded-full transition-colors">
+          연락하기
+        </a>
+      </nav>
+
+      <!-- Hamburger (mobile) -->
+      <button id="hamburger" class="lg:hidden flex flex-col gap-1.5 p-2" aria-label="메뉴 열기">
+        <span class="ham-bar w-6 h-0.5 bg-slate-300 block transition-all origin-center"></span>
+        <span class="ham-bar w-6 h-0.5 bg-slate-300 block transition-all"></span>
+        <span class="ham-bar w-6 h-0.5 bg-slate-300 block transition-all origin-center"></span>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="lg:hidden border-t border-slate-800 bg-[#0a0a12]/98 backdrop-blur-md">
+      <nav class="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-1">
+        <a href="#about"    class="mobile-nav-link px-3 py-2.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg text-sm font-medium transition-colors">About</a>
+        <a href="#projects" class="mobile-nav-link px-3 py-2.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg text-sm font-medium transition-colors">Projects</a>
+        <a href="#contact"  class="mobile-nav-link px-3 py-2.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg text-sm font-medium transition-colors">Contact</a>
+        <a href="mailto:najisu0122@gmail.com"
+           class="mt-2 px-3 py-2.5 bg-violet-600 hover:bg-violet-500 text-white rounded-full text-sm font-medium text-center transition-colors">
+          연락하기
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section id="hero" class="relative min-h-screen flex flex-col items-center justify-center dot-bg overflow-hidden">
+
+    <!-- dual glow -->
+    <div class="absolute top-20 left-10 w-[480px] h-[480px] bg-violet-700/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-10 right-10 w-[360px] h-[360px] bg-indigo-800/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 w-full max-w-6xl mx-auto px-6 pt-24 pb-12 flex flex-col-reverse md:flex-row items-center justify-between gap-12">
+
+      <!-- Left: Text content -->
+      <div class="text-center md:text-left flex-1 min-w-0">
+
+        <!-- Label -->
+        <p class="text-violet-400 text-sm font-medium tracking-widest uppercase mb-5 reveal flex items-center gap-1.5 justify-center md:justify-start">
+          Frontend Developer
+          <svg class="w-4 h-4 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </p>
+
+        <!-- Main heading -->
+        <h1 class="text-5xl sm:text-6xl lg:text-7xl font-extrabold leading-[1.05] mb-4 reveal" style="animation-delay:0.1s">
+          <span class="text-white">Frontend</span>
+          <span class="gradient-text"> Developer</span><br />
+          <span class="gradient-text">&amp;</span>
+          <span class="text-white"> UI Engineer.</span>
+        </h1>
+
+        <!-- Name subtitle -->
+        <p class="text-slate-400 text-base font-medium mb-4 reveal" style="animation-delay:0.15s">
+          나지수 &middot; 일본 거주 프론트엔드 개발자
+        </p>
+
+        <!-- Description -->
+        <p class="text-slate-400 text-base sm:text-lg leading-relaxed mb-8 max-w-md mx-auto md:mx-0 reveal" style="animation-delay:0.2s">
+          사용자 경험을 중심으로 깔끔하고 직관적인 인터페이스를 만드는 것을 좋아합니다.
+        </p>
+
+        <!-- Action buttons -->
+        <div class="flex flex-col sm:flex-row items-center md:items-start justify-center md:justify-start gap-3 mb-8 reveal" style="animation-delay:0.28s">
+          <!-- Download CV -->
+          <a href="#"
+             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 border border-violet-500/60 hover:bg-violet-600 text-slate-200 hover:text-white font-semibold rounded-xl transition-all hover:border-violet-500 hover:shadow-lg hover:shadow-violet-500/20">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 4v11"/>
+            </svg>
+            Download CV
+          </a>
+          <!-- Self Introduction -->
+          <a href="#about"
+             class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-3 text-slate-300 hover:text-white font-semibold transition-colors">
+            <span class="w-9 h-9 rounded-full bg-violet-600 hover:bg-violet-500 flex items-center justify-center flex-shrink-0 transition-colors">
+              <svg class="w-4 h-4 text-white translate-x-px" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </span>
+            Self Introduction
+          </a>
+        </div>
+
+        <!-- Stats cards -->
+        <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto md:mx-0 reveal" style="animation-delay:0.36s">
+          <!-- TODO: 실제 값으로 교체 -->
+          <div class="stat-card">
+            <p class="text-3xl font-extrabold gradient-text">3+</p>
+            <p class="text-slate-500 text-xs font-semibold tracking-wider mt-0.5 uppercase leading-tight">Years<br/>Experience</p>
+          </div>
+          <!-- TODO: 실제 값으로 교체 -->
+          <div class="stat-card">
+            <p class="text-3xl font-extrabold gradient-text">10+</p>
+            <p class="text-slate-500 text-xs font-semibold tracking-wider mt-0.5 uppercase leading-tight">Projects<br/>Completed</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right: Profile + orbit -->
+      <div class="reveal flex-shrink-0 flex items-center justify-center" style="animation-delay:0.2s">
+        <div class="relative w-72 h-72 lg:w-80 lg:h-80">
+
+          <!-- Orbit ring -->
+          <div class="absolute inset-0 scale-[1.35] rounded-full border border-violet-500/30 border-dashed"></div>
+
+          <!-- Floating tech icons -->
+          <!-- React — top center -->
+          <div class="orbit-icon animate-float" style="top:-14%; left:50%; transform:translateX(-50%);">
+            <img src="https://cdn.simpleicons.org/react/61dafb" alt="React" class="w-6 h-6" />
+          </div>
+          <!-- TypeScript — right middle -->
+          <div class="orbit-icon animate-float-1" style="top:50%; right:-14%; transform:translateY(-50%);">
+            <img src="https://cdn.simpleicons.org/typescript/3178c6" alt="TypeScript" class="w-6 h-6" />
+          </div>
+          <!-- Next.js — bottom center -->
+          <div class="orbit-icon animate-float-2" style="bottom:-14%; left:50%; transform:translateX(-50%);">
+            <img src="https://cdn.simpleicons.org/nextdotjs/ffffff" alt="Next.js" class="w-6 h-6" />
+          </div>
+          <!-- Vue — left middle -->
+          <div class="orbit-icon animate-float-3" style="top:50%; left:-14%; transform:translateY(-50%);">
+            <img src="https://cdn.simpleicons.org/vuedotjs/42b883" alt="Vue.js" class="w-6 h-6" />
+          </div>
+
+          <!-- Glow ring -->
+          <div class="absolute inset-0 rounded-full bg-gradient-to-br from-violet-500 to-purple-700 blur-md opacity-40 scale-105"></div>
+          <!-- Border ring -->
+          <div class="absolute inset-0 rounded-full bg-gradient-to-br from-violet-500 to-purple-700 p-[3px]">
+            <div class="w-full h-full rounded-full bg-[#0a0a12] overflow-hidden">
+              <img
+                src="https://picsum.photos/seed/najisu/400/400"
+                alt="나지수 프로필 사진"
+                class="w-full h-full object-cover rounded-full"
+                loading="eager"
+              />
+            </div>
+          </div>
+
+          <!-- Client Feedback bubble -->
+          <div class="hidden md:block absolute -bottom-6 -right-10 lg:-right-16 bg-[#13131f]/90 border border-violet-500/30 rounded-2xl px-4 py-3 backdrop-blur-sm w-52 shadow-xl shadow-violet-900/20">
+            <p class="text-violet-400 text-xs font-semibold mb-1.5 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-violet-400 inline-block"></span>
+              Client Feedback
+            </p>
+            <p class="text-slate-300 text-xs leading-snug">"꼼꼼하고 책임감 있는 개발자입니다."</p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Worked with row -->
+    <div class="relative z-10 w-full max-w-6xl mx-auto px-6 pb-16 reveal" style="animation-delay:0.45s">
+      <p class="text-center text-violet-400/70 text-xs font-semibold tracking-[0.2em] uppercase mb-4">Worked With</p>
+      <div class="flex flex-wrap items-center justify-center gap-8 sm:gap-12 opacity-50 hover:opacity-80 transition-opacity duration-300">
+        <!-- TODO: 실제 회사/클라이언트 로고로 교체 -->
+        <span class="text-slate-500 font-bold text-base tracking-wide">Company A</span>
+        <span class="text-slate-500 font-bold text-base tracking-wide">Company B</span>
+        <span class="text-slate-500 font-bold text-base tracking-wide">Company C</span>
+        <span class="text-slate-500 font-bold text-base tracking-wide">Company D</span>
+        <span class="text-slate-500 font-bold text-base tracking-wide">Company E</span>
+      </div>
+    </div>
+
+    <!-- scroll indicator -->
+    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-violet-500/60 text-xs">
+      <span>Scroll</span>
+      <svg class="w-4 h-4 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section id="about" class="py-24 px-6">
+    <div class="max-w-4xl mx-auto">
+      <div class="reveal">
+        <p class="text-violet-400 text-sm font-medium tracking-widest uppercase mb-3">About Me</p>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mb-8">소개</h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-12 items-start">
+        <div class="reveal space-y-4 text-slate-400 leading-relaxed">
+          <p>
+            안녕하세요! 일본에서 프론트엔드 개발자로 일하고 있는 나지수입니다.
+            사용자 경험을 중심으로 깔끔하고 직관적인 인터페이스를 만드는 것을 좋아합니다.
+          </p>
+          <p>
+            React와 TypeScript를 주로 사용하며, 성능 최적화와 접근성에 관심이 많습니다.
+            새로운 기술을 배우고 더 나은 코드를 작성하기 위해 꾸준히 공부하고 있습니다.
+          </p>
+        </div>
+
+        <div class="reveal">
+          <p class="text-slate-300 font-medium mb-4">기술 스택</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-tag">React</span>
+            <span class="skill-tag">TypeScript</span>
+            <span class="skill-tag">Next.js</span>
+            <span class="skill-tag">TailwindCSS</span>
+            <span class="skill-tag">Vue.js</span>
+            <span class="skill-tag">JavaScript</span>
+            <span class="skill-tag">HTML / CSS</span>
+            <span class="skill-tag">Firebase</span>
+            <span class="skill-tag">Git</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROJECTS ===== -->
+  <section id="projects" class="py-24 px-6 bg-black/40">
+    <div class="max-w-6xl mx-auto">
+      <div class="reveal mb-12">
+        <p class="text-violet-400 text-sm font-medium tracking-widest uppercase mb-3">Portfolio</p>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white">프로젝트</h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Card 1 -->
+        <article class="project-card reveal bg-[#13131f]/80 border border-slate-700 rounded-2xl p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-500 font-mono">01</span>
+            <div class="w-9 h-9 rounded-lg bg-violet-600/20 flex items-center justify-center">
+              <svg class="w-5 h-5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="flex-1">
+            <h3 class="text-white font-bold text-lg mb-2">Project Alpha</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              React와 TypeScript로 구축한 웹 애플리케이션입니다.
+              컴포넌트 기반 아키텍처로 유지보수성을 높였습니다.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="tech-pill">React</span>
+            <span class="tech-pill">TypeScript</span>
+            <span class="tech-pill">Vite</span>
+          </div>
+          <div class="flex gap-3 pt-2 border-t border-slate-700/60">
+            <a href="#" class="flex items-center gap-1.5 text-slate-400 hover:text-white text-xs font-medium transition-colors">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+              </svg>
+              GitHub
+            </a>
+            <a href="#" class="flex items-center gap-1.5 text-slate-400 hover:text-violet-400 text-xs font-medium transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+              Live Demo
+            </a>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="project-card reveal bg-[#13131f]/80 border border-slate-700 rounded-2xl p-6 flex flex-col gap-4" style="transition-delay:0.1s">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-500 font-mono">02</span>
+            <div class="w-9 h-9 rounded-lg bg-violet-600/20 flex items-center justify-center">
+              <svg class="w-5 h-5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="flex-1">
+            <h3 class="text-white font-bold text-lg mb-2">Project Beta</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Next.js와 TailwindCSS를 활용한 반응형 웹사이트입니다.
+              SEO 최적화와 빠른 로딩 속도에 집중했습니다.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="tech-pill">Next.js</span>
+            <span class="tech-pill">TailwindCSS</span>
+            <span class="tech-pill">Vercel</span>
+          </div>
+          <div class="flex gap-3 pt-2 border-t border-slate-700/60">
+            <a href="#" class="flex items-center gap-1.5 text-slate-400 hover:text-white text-xs font-medium transition-colors">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+              </svg>
+              GitHub
+            </a>
+            <a href="#" class="flex items-center gap-1.5 text-slate-400 hover:text-violet-400 text-xs font-medium transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+              Live Demo
+            </a>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="project-card reveal bg-[#13131f]/80 border border-slate-700 rounded-2xl p-6 flex flex-col gap-4 sm:col-span-2 lg:col-span-1" style="transition-delay:0.2s">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-500 font-mono">03</span>
+            <div class="w-9 h-9 rounded-lg bg-violet-600/20 flex items-center justify-center">
+              <svg class="w-5 h-5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="flex-1">
+            <h3 class="text-white font-bold text-lg mb-2">Project Gamma</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Vue.js와 Firebase를 연동한 실시간 웹 애플리케이션입니다.
+              사용자 인증과 데이터 동기화를 구현했습니다.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="tech-pill">Vue.js</span>
+            <span class="tech-pill">Firebase</span>
+            <span class="tech-pill">Pinia</span>
+          </div>
+          <div class="flex gap-3 pt-2 border-t border-slate-700/60">
+            <a href="#" class="flex items-center gap-1.5 text-slate-400 hover:text-white text-xs font-medium transition-colors">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+              </svg>
+              GitHub
+            </a>
+            <a href="#" class="flex items-center gap-1.5 text-slate-400 hover:text-violet-400 text-xs font-medium transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+              Live Demo
+            </a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section id="contact" class="py-24 px-6">
+    <div class="max-w-2xl mx-auto text-center">
+      <div class="reveal">
+        <p class="text-violet-400 text-sm font-medium tracking-widest uppercase mb-3">Contact</p>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">연락하기</h2>
+        <p class="text-slate-400 leading-relaxed mb-10">
+          새로운 기회나 협업에 관심이 있으시면 편하게 연락해 주세요.
+          이메일로 연락 주시면 빠르게 답변 드리겠습니다.
+        </p>
+      </div>
+
+      <div class="reveal">
+        <div class="inline-flex items-center gap-3 bg-[#13131f]/80 border border-slate-700 rounded-2xl px-6 py-4 mb-8">
+          <div class="w-9 h-9 rounded-lg bg-violet-600/20 flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <span class="text-slate-200 font-medium select-all">najisu0122@gmail.com</span>
+        </div>
+
+        <div>
+          <a href="mailto:najisu0122@gmail.com"
+             class="inline-flex items-center gap-2 px-8 py-3.5 bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-violet-500/30">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+            이메일 보내기
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="border-t border-slate-800 py-8 px-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-slate-500 text-sm">
+        © 2026 나지수. All rights reserved.
+      </p>
+      <button onclick="window.scrollTo({top:0,behavior:'smooth'})"
+              class="flex items-center gap-1.5 text-slate-500 hover:text-violet-400 text-sm transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+        </svg>
+        맨 위로
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    // --- Hamburger menu ---
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamBars = hamburger.querySelectorAll('.ham-bar');
+
+    hamburger.addEventListener('click', () => {
+      const isOpen = mobileMenu.classList.toggle('open');
+      if (isOpen) {
+        hamBars[0].style.transform = 'rotate(45deg) translate(4px, 4px)';
+        hamBars[1].style.opacity = '0';
+        hamBars[2].style.transform = 'rotate(-45deg) translate(4px, -4px)';
+      } else {
+        hamBars[0].style.transform = '';
+        hamBars[1].style.opacity = '';
+        hamBars[2].style.transform = '';
+      }
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+        hamBars[0].style.transform = '';
+        hamBars[1].style.opacity = '';
+        hamBars[2].style.transform = '';
+      });
+    });
+
+    // --- Navbar scroll effect ---
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 20) {
+        navbar.style.background = 'rgba(10, 10, 18, 0.92)';
+        navbar.style.backdropFilter = 'blur(12px)';
+        navbar.style.borderBottom = '1px solid rgba(51,65,85,0.4)';
+      } else {
+        navbar.style.background = 'transparent';
+        navbar.style.backdropFilter = 'none';
+        navbar.style.borderBottom = 'none';
+      }
+    });
+
+    // --- Intersection Observer: reveal on scroll ---
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // --- Active nav link on scroll ---
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    const activeObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navLinks.forEach(link => {
+              link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+            });
+          }
+        });
+      },
+      { rootMargin: '-40% 0px -55% 0px' }
+    );
+    sections.forEach(s => activeObserver.observe(s));
+  </script>
+</body>
+</html>
